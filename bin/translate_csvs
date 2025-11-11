@@ -1,0 +1,46 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require "bundler/setup"
+require "csv_translator"
+
+# Get API key from environment variable
+api_key = ENV["DEEPL_API_KEY"]
+
+unless api_key
+  puts "Error: DEEPL_API_KEY environment variable is not set"
+  puts "Please set it with: export DEEPL_API_KEY=your-api-key"
+  exit 1
+end
+
+# Get target language from command line argument (required)
+target_language = ARGV[0]
+
+unless target_language
+  puts "Error: Target language is required"
+  puts "Usage: bin/translate_csvs <language_code> [directory]"
+  puts "Example: bin/translate_csvs ES csvs_to_translate"
+  puts ""
+  puts "Supported language codes: #{CsvTranslator::LanguageCode.supported_codes.join(', ')}"
+  exit 1
+end
+
+# Get base directory from command line argument or use default
+base_dir = ARGV[1] || "csvs_to_translate"
+
+unless Dir.exist?(base_dir)
+  puts "Error: Directory '#{base_dir}' does not exist"
+  exit 1
+end
+
+# Run translator
+translator = CsvTranslator::Translator.new(
+  api_key: api_key,
+  base_dir: base_dir,
+  target_language: target_language
+)
+translator.translate_all
+
+puts "\nTranslation complete!"
+
+
